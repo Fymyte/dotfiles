@@ -28,6 +28,8 @@
       "config/home-manager/optional/zoxide.nix"
       "config/home-manager/optional/languagetool.nix"
 
+      "config/home-manager/optional/ai/opencode.nix"
+
       "config/home-manager/optional/flatpaks/zen.nix"
     ])
   ];
@@ -36,7 +38,7 @@
     username = config.home.username;
     userFullName = "Pierrick Guillaume";
     home = config.home.homeDirectory;
-    hostName = "pipoupc";
+    hostName = "zazu";
     handle = "Fymyte";
     isServer = false;
     headless = false;

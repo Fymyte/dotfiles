@@ -34,7 +34,7 @@
   ];
 
   hostSpec = {
-    hostName = "pipoupc";
+    hostName = "zazu";
     isNixOS = true;
   };
 
