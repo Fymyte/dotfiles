@@ -1,4 +1,8 @@
-{config, pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   # Only show plymouth
   boot = {
     consoleLogLevel = 0;
@@ -6,12 +10,8 @@
 
     plymouth = {
       enable = true;
-      theme = "circuit";
-      themePackages = with pkgs; [
-        (adi1090x-plymouth-themes.override {
-          selected_themes = [config.boot.plymouth.theme];
-        })
-      ];
+      theme = "fymyte";
+      themePackages = [pkgs.plymouth-theme-fymyte];
     };
   };
 }
