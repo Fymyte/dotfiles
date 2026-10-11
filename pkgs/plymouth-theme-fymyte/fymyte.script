@@ -1,0 +1,157 @@
+// Fymyte plymouth theme (script module)
+//
+// Layout (all values in pixels, scaled from the screen size):
+//   - cat logo centred horizontally, its centre at 30% of the screen height
+//   - spinner centred at 60% of the screen height
+//   - wordmark centred horizontally, 60px above the bottom edge
+// The password dialog replaces the spinner (between cat and wordmark).
+
+//----------------------------------------- Screen --------------------------------
+
+screen.w = Window.GetWidth();
+screen.h = Window.GetHeight();
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+// "normal" shows the spinner, "password" hides it and shows the dialog.
+mode = "normal";
+
+//----------------------------------------- Logo --------------------------------
+
+cat.image = Image("cat.png");
+cat.sprite = Sprite(cat.image);
+cat.sprite.SetX(screen.w / 2 - cat.image.GetWidth() / 2);
+cat.sprite.SetY(Math.Int(screen.h * 30 / 100) - cat.image.GetHeight() / 2);
+
+wordmark.image = Image("wordmark.png");
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.sprite.SetX(screen.w / 2 - wordmark.image.GetWidth() / 2);
+wordmark.sprite.SetY(screen.h - 60 - wordmark.image.GetHeight());
+
+//----------------------------------------- Spinner --------------------------------
+
+spinframe = null;
+for (i = 0; i < 30; i++)
+  {
+    spinframe[i] = Image("spin-" + i + ".png");
+  }
+
+spin.sprite = Sprite(spinframe[0]);
+spin.sprite.SetX(screen.w / 2 - spinframe[0].GetWidth() / 2);
+spin.sprite.SetY(Math.Int(screen.h * 60 / 100) - spinframe[0].GetHeight() / 2);
+
+spin.index = 0;
+
+fun refresh_callback()
+  {
+    if (mode == "normal")
+      {
+        spin.sprite.SetImage(spinframe[spin.index % 30]);
+        spin.index++;
+      }
+  }
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+//----------------------------------------- Password dialog --------------------------------
+
+entry.image = Image("entry.png");
+entry.sprite = Sprite(entry.image);
+entry.x = screen.w / 2 - entry.image.GetWidth() / 2;
+entry.y = Math.Int(screen.h * 60 / 100) - entry.image.GetHeight() / 2;
+entry.sprite.SetPosition(entry.x, entry.y, 100);
+entry.sprite.SetOpacity(0);
+entry.pad = 16;
+
+// white filled lock, inside the field at the end
+lock.image = Image("lock.png");
+lock.sprite = Sprite(lock.image);
+lock.sprite.SetPosition(entry.x + entry.image.GetWidth() - lock.image.GetWidth() - entry.pad,
+                        entry.y + entry.image.GetHeight() / 2 - lock.image.GetHeight() / 2,
+                        101);
+lock.sprite.SetOpacity(0);
+
+// grey placeholder, hidden as soon as the user types
+placeholder.image = Image.Text("password...", 0.5, 0.5, 0.5);
+placeholder.sprite = Sprite(placeholder.image);
+placeholder.sprite.SetPosition(entry.x + entry.pad,
+                               entry.y + entry.image.GetHeight() / 2 - placeholder.image.GetHeight() / 2,
+                               101);
+placeholder.sprite.SetOpacity(0);
+
+bullet.image = Image("bullet.png");
+
+bullets = null;
+
+fun DisplayPasswordCallback(dialog_prompt, bulletCount)
+  {
+    mode = "password";
+    spin.sprite.SetOpacity(0);
+
+    entry.sprite.SetOpacity(1);
+    lock.sprite.SetOpacity(1);
+
+    if (bulletCount > 0)
+      {
+        placeholder.sprite.SetOpacity(0);
+      }
+    else
+      {
+        placeholder.sprite.SetOpacity(1);
+      }
+
+    bullets = null;
+    for (i = 0; i < bulletCount; i++)
+      {
+        bullets[i].sprite = Sprite(bullet.image);
+        bullets[i].sprite.SetPosition(entry.x + entry.pad + i * bullet.image.GetWidth(),
+                                      entry.y + entry.image.GetHeight() / 2 - bullet.image.GetHeight() / 2,
+                                      102);
+      }
+  }
+
+Plymouth.SetDisplayPasswordFunction(DisplayPasswordCallback);
+
+fun DisplayNormalCallback()
+  {
+    mode = "normal";
+    spin.sprite.SetOpacity(1);
+
+    entry.sprite.SetOpacity(0);
+    lock.sprite.SetOpacity(0);
+    placeholder.sprite.SetOpacity(0);
+    bullets = null;
+  }
+
+Plymouth.SetDisplayNormalFunction(DisplayNormalCallback);
+
+//----------------------------------------- Message --------------------------------
+
+message = null;
+
+fun MessageCallback(msg)
+  {
+    message.image = Image.Text(msg, 1, 1, 1);
+    message.sprite = Sprite(message.image);
+    message.sprite.SetX(screen.w / 2 - message.image.GetWidth() / 2);
+    message.sprite.SetY(Math.Int(screen.h * 60 / 100) + 60);
+  }
+
+Plymouth.SetDisplayMessageFunction(MessageCallback);
+
+fun HideMessageCallback()
+  {
+    message = null;
+  }
+
+Plymouth.SetHideMessageFunction(HideMessageCallback);
+
+//----------------------------------------- Quit --------------------------------
+
+fun QuitCallback()
+  {
+    spin.sprite.SetOpacity(1);
+  }
+
+Plymouth.SetQuitFunction(QuitCallback);
