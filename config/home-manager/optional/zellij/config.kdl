@@ -291,3 +291,6 @@ scroll_buffer_size 1000000
 attach_to_session true
  
 show_startup_tips false
+
+// Force dark theme, whatever the theme of the system.
+explicit_theme_hue "dark"
